@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>De Magro a Másculo — Descubra seu Perfil</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bege:#F5EFE6; --bege-dark:#EAE0D0; --bege-mid:#D9CCBA;
+      --marrom:#5C3D2E; --marrom-light:#8B6550;
+      --ouro:#C9A84C; --ouro-light:#E2C47A;
+      --texto:#2E1F14; --cinza:#7A6A5A;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--bege);color:var(--texto);font-family:'Lato',sans-serif;font-weight:300;line-height:1.75;overflow-x:hidden}
+
+    /* ── HERO ── */
+    .hero{min-height:100vh;background:radial-gradient(ellipse at 70% 40%,rgba(201,168,76,.18) 0%,transparent 60%),radial-gradient(ellipse at 20% 80%,rgba(92,61,46,.12) 0%,transparent 50%),var(--bege);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px 60px;position:relative}
+    .hero::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%235C3D2E' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+    .badge{display:inline-block;background:var(--ouro);color:var(--texto);font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:6px 18px;border-radius:40px;margin-bottom:28px;animation:fadeDown .7s ease both}
+    .hero h1{font-family:'Playfair Display',serif;font-size:clamp(42px,9vw,86px);font-weight:900;line-height:1.0;letter-spacing:-1px;color:var(--marrom);margin-bottom:10px;animation:fadeDown .8s .1s ease both}
+    .hero h1 em{font-style:italic;color:var(--ouro)}
+    .hero-sub{font-family:'Playfair Display',serif;font-size:clamp(16px,3vw,22px);font-style:italic;color:var(--marrom-light);margin-bottom:36px;animation:fadeDown .8s .2s ease both}
+    .hero-desc{max-width:560px;font-size:16px;color:var(--cinza);margin-bottom:48px;animation:fadeDown .8s .3s ease both}
+    .cta-btn{display:inline-block;background:var(--marrom);color:var(--bege);font-family:'Lato',sans-serif;font-weight:700;font-size:15px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;padding:18px 48px;border-radius:4px;transition:background .3s,transform .2s,box-shadow .3s;box-shadow:0 8px 30px rgba(92,61,46,.25);cursor:pointer;border:none}
+    .cta-btn:hover{background:var(--ouro);color:var(--texto);transform:translateY(-3px);box-shadow:0 14px 40px rgba(201,168,76,.35)}
+    .hero-scroll{margin-top:50px;font-size:12px;letter-spacing:2px;color:var(--bege-mid);text-transform:uppercase;animation:fadeDown 1s .8s ease both}
+    .hero-scroll span{display:block;margin:0 auto;width:1px;height:40px;background:var(--bege-mid);margin-top:10px}
+
+    /* ── QUIZ ── */
+    .quiz-section{background:var(--marrom);padding:80px 24px}
+    .quiz-section .section-label{font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--ouro-light);margin-bottom:12px;text-align:center}
+    .quiz-section .section-title{font-family:'Playfair Display',serif;font-size:clamp(26px,5vw,42px);font-weight:700;color:var(--bege);text-align:center;line-height:1.2;margin-bottom:12px}
+    .quiz-section .section-body{font-size:16px;color:rgba(245,239,230,.7);text-align:center;max-width:560px;margin:0 auto 48px}
+
+    .quiz-box{max-width:680px;margin:0 auto;background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.3);border-radius:12px;padding:40px 36px}
+
+    /* progress */
+    .quiz-progress{margin-bottom:32px}
+    .progress-label{display:flex;justify-content:space-between;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:rgba(245,239,230,.5);margin-bottom:10px}
+    .progress-bar{height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+    .progress-fill{height:100%;background:var(--ouro);border-radius:2px;transition:width .5s ease}
+
+    .question{display:none}
+    .question.active{display:block;animation:fadeIn .4s ease}
+
+    .question-text{font-family:'Playfair Display',serif;font-size:clamp(20px,4vw,28px);color:var(--bege);margin-bottom:8px;line-height:1.3}
+    .question-sub{font-size:14px;color:rgba(245,239,230,.6);margin-bottom:32px}
+
+    .options{display:flex;flex-direction:column;gap:12px}
+    .option{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:16px 20px;cursor:pointer;font-size:15px;color:rgba(245,239,230,.85);transition:all .25s;text-align:left;font-family:'Lato',sans-serif;display:flex;align-items:center;gap:14px}
+    .option:hover{background:rgba(201,168,76,.15);border-color:var(--ouro);color:var(--bege)}
+    .option.selected{background:rgba(201,168,76,.2);border-color:var(--ouro);color:var(--bege)}
+    .option-letter{width:28px;height:28px;border-radius:50%;border:1px solid rgba(201,168,76,.4);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ouro);flex-shrink:0}
+
+    .quiz-nav{display:flex;justify-content:flex-end;margin-top:28px}
+    .btn-next{background:var(--ouro);color:var(--texto);font-family:'Lato',sans-serif;font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase;border:none;padding:14px 32px;border-radius:4px;cursor:pointer;transition:all .25s;opacity:.4;pointer-events:none}
+    .btn-next.enabled{opacity:1;pointer-events:all}
+    .btn-next.enabled:hover{background:var(--ouro-light);transform:translateY(-2px)}
+
+    /* resultado */
+    .quiz-result{display:none;text-align:center;animation:fadeIn .5s ease}
+    .quiz-result.show{display:block}
+    .result-icon{font-size:64px;margin-bottom:20px}
+    .result-title{font-family:'Playfair Display',serif;font-size:clamp(28px,6vw,42px);color:var(--bege);margin-bottom:16px;line-height:1.2}
+    .result-desc{font-size:16px;color:rgba(245,239,230,.8);max-width:520px;margin:0 auto 32px;line-height:1.8}
+    .result-highlights{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:36px;text-align:left}
+    .result-highlight{background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.25);border-radius:8px;padding:14px 16px;font-size:14px;color:rgba(245,239,230,.8)}
+    .result-highlight strong{color:var(--ouro);display:block;margin-bottom:4px;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+
+    /* ── STATS ── */
+    .stats{background:var(--bege-dark);padding:40px 24px}
+    .stats-inner{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:24px;text-align:center}
+    .stat-num{font-family:'Playfair Display',serif;font-size:42px;font-weight:900;color:var(--marrom);line-height:1}
+    .stat-label{font-size:13px;color:var(--cinza);margin-top:6px;letter-spacing:1px}
+
+    /* ── SECTIONS ── */
+    section{padding:80px 24px}
+    .container{max-width:860px;margin:0 auto}
+    .section-label{font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--ouro);margin-bottom:12px;text-align:center}
+    .section-title{font-family:'Playfair Display',serif;font-size:clamp(28px,5vw,46px);font-weight:700;color:var(--marrom);text-align:center;line-height:1.2;margin-bottom:20px}
+    .section-body{font-size:16px;color:var(--cinza);text-align:center;max-width:620px;margin:0 auto 48px}
+
+    /* DOR */
+    .pain{background:var(--bege)}
+    .pain-list{list-style:none;max-width:620px;margin:0 auto}
+    .pain-list li{display:flex;align-items:flex-start;gap:16px;padding:16px 0;border-bottom:1px solid var(--bege-mid);font-size:16px;color:var(--cinza)}
+    .pain-list li:last-child{border-bottom:none}
+    .pain-list .icon{font-size:20px;flex-shrink:0;margin-top:2px}
+
+    /* CAPÍTULOS */
+    .learn{background:var(--bege-dark)}
+    .chapters-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:48px}
+    .chapter-card{background:var(--bege);border:1px solid var(--bege-mid);border-radius:8px;padding:32px 28px;transition:box-shadow .3s,transform .3s}
+    .chapter-card:hover{box-shadow:0 12px 40px rgba(92,61,46,.12);transform:translateY(-4px)}
+    .chapter-num{font-family:'Playfair Display',serif;font-size:48px;font-weight:900;color:var(--bege-mid);line-height:1;margin-bottom:12px}
+    .chapter-card h3{font-family:'Playfair Display',serif;font-size:20px;color:var(--marrom);margin-bottom:10px}
+    .chapter-card p{font-size:14px;color:var(--cinza)}
+
+    /* DEPOIMENTOS */
+    .testimonials{background:var(--bege)}
+    .testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:48px}
+    .testi-card{background:var(--bege-dark);border-left:3px solid var(--ouro);border-radius:4px;padding:28px}
+    .testi-stars{color:var(--ouro);font-size:14px;margin-bottom:14px}
+    .testi-card p{font-size:15px;color:var(--cinza);font-style:italic;margin-bottom:20px;line-height:1.7}
+    .testi-author{font-weight:700;font-size:14px;color:var(--marrom);text-transform:uppercase;letter-spacing:1px}
+    .testi-detail{font-size:13px;color:var(--cinza);font-weight:300}
+
+    /* AUTOR */
+    .author{background:var(--marrom)}
+    .author .section-title{color:var(--bege)}
+    .author .section-label{color:var(--ouro-light)}
+    .author-inner{display:flex;gap:48px;align-items:center;max-width:760px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+    .author-avatar{width:160px;height:160px;border-radius:50%;background:var(--marrom-light);border:4px solid var(--ouro);display:flex;align-items:center;justify-content:center;font-size:64px;flex-shrink:0}
+    .author-text{flex:1;min-width:260px}
+    .author-text h3{font-family:'Playfair Display',serif;font-size:28px;color:var(--bege);margin-bottom:14px}
+    .author-text p{font-size:15px;color:rgba(245,239,230,.75);line-height:1.8}
+
+    /* OFERTA */
+    .offer{background:radial-gradient(ellipse at 50% 0%,rgba(201,168,76,.2) 0%,transparent 60%),var(--bege-dark);text-align:center}
+    .price-box{background:var(--bege);border:2px solid var(--ouro);border-radius:12px;max-width:440px;margin:48px auto 0;padding:48px 40px;box-shadow:0 20px 60px rgba(92,61,46,.12);position:relative;overflow:hidden}
+    .price-box::before{content:'OFERTA ESPECIAL';position:absolute;top:20px;right:-32px;background:var(--ouro);color:var(--texto);font-size:10px;font-weight:700;letter-spacing:2px;padding:5px 48px;transform:rotate(45deg)}
+    .price-label{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--cinza);margin-bottom:8px}
+    .price-old{font-size:18px;color:var(--cinza);text-decoration:line-through;margin-bottom:4px}
+    .price-new{font-family:'Playfair Display',serif;font-size:64px;font-weight:900;color:var(--marrom);line-height:1;margin-bottom:6px}
+    .price-new sup{font-size:28px;vertical-align:top;margin-top:12px;display:inline-block}
+    .price-installment{font-size:14px;color:var(--cinza);margin-bottom:32px}
+    .bonus-list{text-align:left;list-style:none;margin-bottom:32px}
+    .bonus-list li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14px;color:var(--cinza);border-bottom:1px solid var(--bege-dark)}
+    .bonus-list li:last-child{border-bottom:none}
+    .check{width:22px;height:22px;background:var(--marrom);color:var(--bege);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:700;margin-top:1px}
+    .guarantee{display:flex;align-items:center;gap:12px;background:var(--bege-dark);border-radius:8px;padding:16px;margin-top:28px;text-align:left}
+    .guarantee-icon{font-size:32px;flex-shrink:0}
+    .guarantee p{font-size:13px;color:var(--cinza);line-height:1.6}
+    .guarantee strong{color:var(--marrom)}
+
+    /* FAQ */
+    .faq{background:var(--bege)}
+    .faq-list{max-width:680px;margin:48px auto 0}
+    .faq-item{border-bottom:1px solid var(--bege-mid)}
+    .faq-q{width:100%;background:none;border:none;cursor:pointer;text-align:left;padding:20px 0;font-family:'Lato',sans-serif;font-size:16px;font-weight:700;color:var(--marrom);display:flex;justify-content:space-between;align-items:center}
+    .faq-q .arrow{font-size:18px;transition:transform .3s;color:var(--ouro);flex-shrink:0}
+    .faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s;font-size:15px;color:var(--cinza);line-height:1.8}
+    .faq-item.open .faq-a{max-height:300px;padding-bottom:20px}
+    .faq-item.open .arrow{transform:rotate(180deg)}
+
+    /* FINAL CTA */
+    .final-cta{background:var(--marrom);text-align:center;padding:100px 24px}
+    .final-cta .section-title{color:var(--bege);margin-bottom:16px}
+    .final-cta p{color:rgba(245,239,230,.7);max-width:500px;margin:0 auto 40px;font-size:16px}
+    .final-cta .cta-btn{background:var(--ouro);color:var(--texto)}
+    .final-cta .cta-btn:hover{background:var(--ouro-light)}
+
+    footer{background:#1A0F0A;color:rgba(245,239,230,.4);text-align:center;padding:28px 24px;font-size:13px}
+
+    @keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+
+    @media(max-width:600px){
+      .quiz-box{padding:28px 20px}
+      .result-highlights{grid-template-columns:1fr}
+      .author-inner{flex-direction:column;text-align:center}
+      .price-box{padding:40px 24px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge">Teste Gratuito · Descubra Seu Perfil</div>
+  <h1>De Magro<br>a <em>Másculo</em></h1>
+  <p class="hero-sub">Você é realmente ectomorfo?</p>
+  <p class="hero-desc">Responda 5 perguntas rápidas e descubra por que o seu corpo não responde aos treinos convencionais — e o que fazer para mudar isso de vez.</p>
+  <a href="#quiz" class="cta-btn" style="animation:fadeDown .8s .4s ease both">Fazer o teste agora →</a>
+  <div class="hero-scroll">Role para o teste<span></span></div>
+</section>
+
+<!-- QUIZ -->
+<div class="quiz-section" id="quiz">
+  <p class="section-label">Teste Gratuito</p>
+  <h2 class="section-title">5 perguntas que vão<br>mudar sua visão</h2>
+  <p class="section-body">Seja honesto nas respostas. Quanto mais verdadeiro você for, mais preciso será o seu resultado.</p>
+
+  <div class="quiz-box">
+
+    <!-- PROGRESS -->
+    <div class="quiz-progress" id="quizProgress">
+      <div class="progress-label">
+        <span>Pergunta <span id="currentQ">1</span> de 5</span>
+        <span id="progressPct">20%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:20%"></div></div>
+    </div>
+
+    <!-- PERGUNTAS -->
+    <div id="quizQuestions">
+
+      <div class="question active" data-q="1">
+        <div class="question-text">Você treina, come e dorme — mas quando se olha no espelho, o resultado simplesmente não aparece?</div>
+        <div class="question-sub">Pense nos últimos 3 meses de treino</div>
+        <div class="options">
+          <button class="option" data-score="3"><span class="option-letter">A</span>Sim, faço tudo "certo" mas fico no mesmo lugar</button>
+          <button class="option" data-score="2"><span class="option-letter">B</span>Aparecem alguns resultados, mas muito devagar</button>
+          <button class="option" data-score="1"><span class="option-letter">C</span>Tenho resultados razoáveis, mas quero mais</button>
+          <button class="option" data-score="0"><span class="option-letter">D</span>Não, consigo ganhar massa com facilidade</button>
+        </div>
+        <div class="quiz-nav"><button class="btn-next" id="btn1">Próxima →</button></div>
+      </div>
+
+      <div class="question" data-q="2">
+        <div class="question-text">Como é sua relação com a comida? Você consegue comer grandes quantidades sem problema?</div>
+        <div class="question-sub">Pense no seu apetite no dia a dia</div>
+        <div class="options">
+          <button class="option" data-score="3"><span class="option-letter">A</span>Não — fico satisfeito rápido e tenho dificuldade de comer muito</button>
+          <button class="option" data-score="2"><span class="option-letter">B</span>Às vezes consigo comer bastante, mas não é sempre</button>
+          <button class="option" data-score="1"><span class="option-letter">C</span>Tenho apetite normal, como o suficiente</button>
+          <button class="option" data-score="0"><span class="option-letter">D</span>Tenho bom apetite e consigo comer muito sem problema</button>
+        </div>
+        <div class="quiz-nav"><button class="btn-next" id="btn2">Próxima →</button></div>
+      </div>
+
+      <div class="question" data-q="3">
+        <div class="question-text">Você já foi chamado de "magrelo", "palito" ou ouviu que "você não tem jeito" para ganhar massa?</div>
+        <div class="question-sub">Comentários de outros ou percepção própria</div>
+        <div class="options">
+          <button class="option" data-score="3"><span class="option-letter">A</span>Sim, a vida toda — e isso me incomoda muito</button>
+          <button class="option" data-score="2"><span class="option-letter">B</span>Às vezes, mas não tanto assim</button>
+          <button class="option" data-score="1"><span class="option-letter">C</span>Raramente, sou magro mas não extremamente</button>
+          <button class="option" data-score="0"><span class="option-letter">D</span>Não, tenho um físico mais equilibrado</button>
+        </div>
+        <div class="quiz-nav"><button class="btn-next" id="btn3">Próxima →</button></div>
+      </div>
+
+      <div class="question" data-q="4">
+        <div class="question-text">Você já seguiu algum programa de treino ou dieta que funcionou para outras pessoas mas não deu resultado para você?</div>
+        <div class="question-sub">Programas da internet, academia, influencers...</div>
+        <div class="options">
+          <button class="option" data-score="3"><span class="option-letter">A</span>Sim, vários — e isso me frustrou muito</button>
+          <button class="option" data-score="2"><span class="option-letter">B</span>Sim, um ou dois — funcionaram pouco</button>
+          <button class="option" data-score="1"><span class="option-letter">C</span>Funcionaram mais ou menos, dava para melhorar</button>
+          <button class="option" data-score="0"><span class="option-letter">D</span>Não, os programas que fiz funcionaram bem</button>
+        </div>
+        <div class="quiz-nav"><button class="btn-next" id="btn4">Próxima →</button></div>
+      </div>
+
+      <div class="question" data-q="5">
+        <div class="question-text">Se você pudesse mudar uma coisa no seu corpo agora, o que seria?</div>
+        <div class="question-sub">Escolha o que mais se identifica</div>
+        <div class="options">
+          <button class="option" data-score="3"><span class="option-letter">A</span>Ganhar massa muscular e volume — quero parecer mais forte</button>
+          <button class="option" data-score="2"><span class="option-letter">B</span>Ganhar peso e definir ao mesmo tempo</button>
+          <button class="option" data-score="1"><span class="option-letter">C</span>Melhorar a definição do que já tenho</button>
+          <button class="option" data-score="0"><span class="option-letter">D</span>Perder gordura — não é ganhar massa meu foco</button>
+        </div>
+        <div class="quiz-nav"><button class="btn-next" id="btn5">Ver meu resultado →</button></div>
+      </div>
+
+    </div>
+
+    <!-- RESULTADO -->
+    <div class="quiz-result" id="quizResult">
+      <div class="result-icon" id="resultIcon">🔥</div>
+      <div class="result-title" id="resultTitle"></div>
+      <div class="result-desc" id="resultDesc"></div>
+      <div class="result-highlights" id="resultHighlights"></div>
+      <a href="#oferta" class="cta-btn" style="display:inline-block">Quero o método completo →</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stats-inner">
+    <div class="reveal"><div class="stat-num">500</div><div class="stat-label">Superávit calórico ideal</div></div>
+    <div class="reveal"><div class="stat-num">2g</div><div class="stat-label">Proteína por kg/dia</div></div>
+    <div class="reveal"><div class="stat-num">4x</div><div class="stat-label">Treinos por semana</div></div>
+    <div class="reveal"><div class="stat-num">90</div><div class="stat-label">Dias para transformar</div></div>
+  </div>
+</div>
+
+<!-- DOR -->
+<section class="pain">
+  <div class="container">
+    <p class="section-label reveal">Você se identifica?</p>
+    <h2 class="section-title reveal">Isso não é falta de esforço.<br>É falta de estratégia.</h2>
+    <ul class="pain-list">
+      <li class="reveal"><span class="icon">😤</span><span>Você malha, come, tenta de tudo — mas o ponteiro da balança não se move. Ou se move, é pra baixo.</span></li>
+      <li class="reveal"><span class="icon">👀</span><span>Você vê caras na academia com 3 meses de treino já com resultado visível, enquanto você está ali há 1 ano sem mudança.</span></li>
+      <li class="reveal"><span class="icon">🍽️</span><span>Tenta comer mais, mas não sabe exatamente quanto ou o quê — e acaba em déficit calórico sem perceber.</span></li>
+      <li class="reveal"><span class="icon">📱</span><span>Segue dezenas de dicas na internet e cada uma diz uma coisa diferente. Métodos genéricos que não funcionam para o seu biotipo.</span></li>
+      <li class="reveal"><span class="icon">😔</span><span>Já pensou que "não tem jeito para o seu corpo" — quando na verdade o problema é a direção, não a dedicação.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- CAPÍTULOS -->
+<section class="learn">
+  <div class="container">
+    <p class="section-label">O que está dentro do guia</p>
+    <h2 class="section-title reveal">4 capítulos. Um método completo.<br>Feito para o seu biotipo.</h2>
+    <p class="section-body reveal">Cada parte foi desenvolvida especificamente para ectomorfos — sem enrolação, com aplicação prática imediata.</p>
+    <div class="chapters-grid">
+      <div class="chapter-card reveal"><div class="chapter-num">01</div><h3>Entenda Seu Corpo</h3><p>Descubra como o biotipo ectomorfo funciona: metabolismo acelerado, estrutura fina e sistema nervoso ativo. Quando você entende seu corpo, para de se comparar e começa a aplicar o protocolo certo.</p></div>
+      <div class="chapter-card reveal"><div class="chapter-num">02</div><h3>A Alimentação que Transforma</h3><p>Superávit de 300 a 500 calorias, distribuição de macros, os melhores alimentos para magros e os horários ideais. Tudo calculado para o seu biotipo específico.</p></div>
+      <div class="chapter-card reveal"><div class="chapter-num">03</div><h3>O Treino Certo para Shape em V</h3><p>4 treinos por semana, exercícios compostos como prioridade, foco em ombros, costas e peito. Sessões de 45 a 60 minutos — qualidade acima de quantidade.</p></div>
+      <div class="chapter-card reveal"><div class="chapter-num">04</div><h3>Aceleradores de Resultado</h3><p>Os únicos suplementos com evidência real para ectomorfos, como quebrar platôs e manter o resultado transformando hábitos em estilo de vida permanente.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEPOIMENTOS -->
+<section class="testimonials">
+  <div class="container">
+    <p class="section-label">Quem já transformou</p>
+    <h2 class="section-title reveal">Resultados reais de pessoas reais</h2>
+    <div class="testi-grid">
+      <div class="testi-card reveal"><div class="testi-stars">★★★★★</div><p>"Passei 2 anos treinando sem resultado. Em 3 meses aplicando esse método aprendi mais do que em todo esse tempo. Finalmente entendi o que meu corpo precisava."</p><div class="testi-author">Lucas M.</div><div class="testi-detail">São Paulo · +8kg em 4 meses</div></div>
+      <div class="testi-card reveal"><div class="testi-stars">★★★★★</div><p>"O capítulo de nutrição mudou tudo pra mim. Eu comia errado achando que estava comendo muito. Simples, direto e funciona de verdade para quem é magro."</p><div class="testi-author">Rafael T.</div><div class="testi-detail">Curitiba · +6kg em 3 meses</div></div>
+      <div class="testi-card reveal"><div class="testi-stars">★★★★★</div><p>"Conteúdo profundo com linguagem acessível. Nunca imaginei que entender meu biotipo fosse fazer tanta diferença. Recomendo demais pra qualquer ectomorfo."</p><div class="testi-author">Gabriel S.</div><div class="testi-detail">Belo Horizonte · resultado em 6 semanas</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTOR -->
+<section class="author">
+  <div class="container">
+    <p class="section-label">Quem está por trás do guia</p>
+    <div class="author-inner reveal">
+      <div class="author-avatar">💪</div>
+      <div class="author-text">
+        <h3>Misael</h3>
+        <p>Este guia foi criado por quem viveu na pele cada frustração do ectomorfo: anos tentando ganhar massa sem resultado, seguindo conselhos genéricos que não funcionavam. Após estudar a fundo fisiologia, nutrição e treinamento para magros, a transformação veio — e agora está tudo documentado aqui para que você não precise gastar anos descobrindo o que funciona.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OFERTA -->
+<section class="offer" id="oferta">
+  <div class="container">
+    <p class="section-label">Investimento</p>
+    <h2 class="section-title reveal">Sua transformação começa hoje</h2>
+    <p class="section-body reveal">Acesso imediato ao guia completo. Leia no celular, tablet ou computador — quando e onde quiser.</p>
+    <div class="price-box reveal">
+      <div class="price-label">De Magro a Másculo — Ebook Completo</div>
+      <div class="price-old">De R$ 47</div>
+      <div class="price-new"><sup>R$</sup>27</div>
+      <div class="price-installment">Acesso vitalício · Download imediato</div>
+      <ul class="bonus-list">
+        <li><span class="check">✓</span><span>Guia completo com 4 capítulos + plano de ação</span></li>
+        <li><span class="check">✓</span><span>Programa semanal de treinos ABC+D</span></li>
+        <li><span class="check">✓</span><span>Tabela de alimentos e horários ideais para ectomorfos</span></li>
+        <li><span class="check">✓</span><span>Fórmula de cálculo de calorias e macros personalizada</span></li>
+        <li><span class="check">✓</span><span>Acesso vitalício e atualizações gratuitas</span></li>
+      </ul>
+      <a href="#" class="cta-btn" style="display:block;text-align:center;">Garantir meu acesso agora →</a>
+      <div class="guarantee">
+        <span class="guarantee-icon">🛡️</span>
+        <p><strong>Garantia de 7 dias.</strong> Se por qualquer motivo não ficar satisfeito, devolvemos 100% do seu dinheiro. Sem perguntas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <div class="container">
+    <p class="section-label">Dúvidas frequentes</p>
+    <h2 class="section-title reveal">Perguntas e respostas</h2>
+    <div class="faq-list">
+      <div class="faq-item"><button class="faq-q">Como recebo o ebook após a compra? <span class="arrow">▾</span></button><div class="faq-a">Imediatamente após a confirmação do pagamento você recebe um e-mail com o link de acesso. É tudo digital e automático.</div></div>
+      <div class="faq-item"><button class="faq-q">Funciona para quem nunca treinou antes? <span class="arrow">▾</span></button><div class="faq-a">Sim. O guia foi desenvolvido para ser acessível tanto para iniciantes quanto para quem já treina há algum tempo.</div></div>
+      <div class="faq-item"><button class="faq-q">Precisa de academia? <span class="arrow">▾</span></button><div class="faq-a">O protocolo principal é voltado para academia. Para treino em casa, é necessário pelo menos halteres e barra.</div></div>
+      <div class="faq-item"><button class="faq-q">Em quanto tempo vou ver resultado? <span class="arrow">▾</span></button><div class="faq-a">Seguindo o protocolo corretamente, ectomorfos conseguem ganhar entre 2 a 4 kg de massa muscular por mês nos primeiros meses.</div></div>
+      <div class="faq-item"><button class="faq-q">E se eu não gostar? <span class="arrow">▾</span></button><div class="faq-a">Você tem 7 dias de garantia total. Se não ficar satisfeito, fazemos o reembolso completo sem questionamentos.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="container">
+    <h2 class="section-title reveal">Todo corpo másculo que você admira<br>começou onde você está agora.</h2>
+    <p class="reveal">A diferença é que eles não pararam. Você também não vai parar. Você já tem o mapa. Agora é executar.</p>
+    <a href="#oferta" class="cta-btn reveal">Quero transformar meu corpo agora</a>
+  </div>
+</section>
+
+<footer><p>© 2024 De Magro a Másculo · Misael · Todos os direitos reservados</p></footer>
+
+<script>
+  // ── QUIZ LOGIC ──
+  let currentQuestion = 1;
+  let totalScore = 0;
+  const totalQuestions = 5;
+
+  function updateProgress(q) {
+    const pct = Math.round((q / totalQuestions) * 100);
+    document.getElementById('currentQ').textContent = q;
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressFill').style.width = pct + '%';
+  }
+
+  document.querySelectorAll('.question').forEach(qEl => {
+    const qNum = parseInt(qEl.dataset.q);
+    const options = qEl.querySelectorAll('.option');
+    const btn = qEl.querySelector('.btn-next');
+    let selected = null;
+
+    options.forEach(opt => {
+      opt.addEventListener('click', () => {
+        options.forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        selected = parseInt(opt.dataset.score);
+        btn.classList.add('enabled');
+      });
+    });
+
+    btn.addEventListener('click', () => {
+      if (selected === null) return;
+      totalScore += selected;
+
+      if (qNum < totalQuestions) {
+        qEl.classList.remove('active');
+        const next = document.querySelector(`.question[data-q="${qNum + 1}"]`);
+        next.classList.add('active');
+        currentQuestion = qNum + 1;
+        updateProgress(currentQuestion);
+      } else {
+        // show result
+        document.getElementById('quizProgress').style.display = 'none';
+        document.getElementById('quizQuestions').style.display = 'none';
+        showResult(totalScore);
+      }
+    });
+  });
+
+  function showResult(score) {
+    const resultEl = document.getElementById('quizResult');
+    let icon, title, desc, highlights;
+
+    if (score >= 11) {
+      icon = '🔥';
+      title = 'Ectomorfo Clássico — e o método certo muda tudo';
+      desc = 'Suas respostas confirmam: você tem todas as características do biotipo ectomorfo. Metabolismo acelerado, dificuldade de ganhar peso, apetite baixo e resultados lentos com métodos genéricos. Isso não é falta de esforço — é falta do protocolo certo para o seu corpo. O guia De Magro a Másculo foi criado exatamente para você.';
+      highlights = [
+        {label:'Seu perfil', val:'Ectomorfo clássico'},
+        {label:'Principal desafio', val:'Superávit calórico'},
+        {label:'Foco no treino', val:'Compostos + volume moderado'},
+        {label:'Tempo para resultado', val:'4 a 8 semanas'}
+      ];
+    } else if (score >= 6) {
+      icon = '💪';
+      title = 'Ectomorfo Moderado — pequenos ajustes, grandes resultados';
+      desc = 'Você tem características do biotipo ectomorfo mas não de forma extrema. Seus resultados são lentos porque os protocolos que você segue não foram calibrados para o seu metabolismo. Com os ajustes certos em treino e alimentação, você pode acelerar muito seus resultados.';
+      highlights = [
+        {label:'Seu perfil', val:'Ectomorfo moderado'},
+        {label:'Principal ajuste', val:'Distribuição de macros'},
+        {label:'Foco no treino', val:'Progressão de carga'},
+        {label:'Tempo para resultado', val:'6 a 10 semanas'}
+      ];
+    } else {
+      icon = '⚡';
+      title = 'Você tem potencial — e está na hora de destravá-lo';
+      desc = 'Seu perfil mostra que você não é um ectomorfo extremo, mas ainda assim está deixando resultado na mesa. Com a estratégia certa de treino e alimentação, você pode ir muito além do que já alcançou.';
+      highlights = [
+        {label:'Seu perfil', val:'Metabolismo ativo'},
+        {label:'Foco principal', val:'Consistência e progressão'},
+        {label:'Ponto forte', val:'Boa base para evoluir'},
+        {label:'Próximo passo', val:'Protocolo estruturado'}
+      ];
+    }
+
+    document.getElementById('resultIcon').textContent = icon;
+    document.getElementById('resultTitle').textContent = title;
+    document.getElementById('resultDesc').textContent = desc;
+    document.getElementById('resultHighlights').innerHTML = highlights.map(h =>
+      `<div class="result-highlight"><strong>${h.label}</strong>${h.val}</div>`
+    ).join('');
+
+    resultEl.classList.add('show');
+  }
+
+  // ── SCROLL REVEAL ──
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // ── FAQ ──
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.parentElement;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+</script>
+</body>
+</html>
